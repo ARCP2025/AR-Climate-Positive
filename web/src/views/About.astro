@@ -1,0 +1,258 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import { pics, altFor, picStyle } from "../data/images";
+import { lp, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui(lang).about;
+const toggle = ui(lang).projectsAll; // "mehr erfahren ↓" / "weniger anzeigen ↑", as on the project tiles
+const logoOf = (key?: string) => (key ? pics[key as keyof typeof pics] : undefined);
+
+// Same 4:5 crop for both; `focus` centres each face in it.
+const portraits = [
+  { pic: pics.portraitAmmar, focus: "24% 30%" },
+  { pic: pics.portraitMuehlmann, focus: "42% 30%" },
+];
+---
+
+<Layout lang={lang} title={t.title} description={t.description}>
+  <section class="section section--white about-hero">
+    <div class="container about-hero__inner">
+      <div>
+        <span class="eyebrow">{t.eyebrow} · {t.h1}</span>
+        <h1>{t.h2}</h1>
+        {t.text.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="photo">
+        <Image src={pics.aboutTeam.src} alt={altFor(pics.aboutTeam, lang)} widths={[500, 800, 1100]} sizes="(min-width: 900px) 520px, 90vw" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cream">
+    <div class="container">
+      <span class="eyebrow">{t.valuesEyebrow}</span>
+      <h2>{t.valuesTitle}</h2>
+      <hr class="rule" />
+      <div class="grid grid--2 values">
+        {t.values.map((v) => (
+          <div class="card value">
+            <div class="card__body">
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" id="team">
+    <div class="container">
+      <h2>{t.teamTitle}</h2>
+      <hr class="rule" />
+      <p class="team-intro">{t.teamIntro}</p>
+      <div class="grid grid--2 team">
+        {t.team.map((member, i) => (
+          <div class="team-member">
+            <div class="photo photo--portrait">
+              <Image
+                src={portraits[i].pic.src}
+                alt={altFor(portraits[i].pic, lang)}
+                widths={[600, 900, 1200, 1600]}
+                sizes="(min-width: 900px) 1040px, 170vw"
+                style={picStyle(portraits[i].pic, portraits[i].focus)}
+              />
+            </div>
+            <h3>{member.name}</h3>
+            <p class="team-member__role">{member.role}</p>
+            <div class="bio" data-bio>
+              <p>{member.bio[0]}</p>
+              {/* Visible without JavaScript; the script below folds it away. */}
+              <div class="bio__more" id={`bio-more-${i}`} data-bio-more>
+                {member.bio.slice(1).map((p) => <p>{p}</p>)}
+              </div>
+              <button
+                type="button"
+                class="bio__toggle"
+                aria-expanded="true"
+                aria-controls={`bio-more-${i}`}
+                data-more={toggle.more}
+                data-less={toggle.less}
+                hidden
+              >{toggle.less}</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <a href={lp(lang, "/services")} class="btn btn--outline">{t.teamLink} <span class="btn__arrow">→</span></a>
+    </div>
+  </section>
+
+  <section class="section section--cream" id="netzwerke">
+    <div class="container">
+      <span class="eyebrow">{t.networksEyebrow}</span>
+      <h2>{t.networksTitle}</h2>
+      <hr class="rule" />
+      <p class="team-intro">{t.networksIntro}</p>
+      <ul class="networks">
+        {t.networks.map((n) => {
+          const logo = logoOf(n.logo);
+          return (
+          <li class="card">
+            {logo && (
+              <div class:list={["networks__logo", { "networks__logo--wide": n.logo === "logoHikBau" }]}>
+                <Image src={logo.src} alt={altFor(logo, lang)} widths={[logo.src.width < 560 ? logo.src.width : 560]} sizes="280px" />
+              </div>
+            )}
+            <div class="card__body">
+              <p>{n.text}</p>
+              <a class="arrow-link" href={n.href} target="_blank" rel="noopener">{n.link}</a>
+            </div>
+          </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--white" id="karriere">
+    <div class="container career">
+      <div>
+        <span class="eyebrow">{t.careerEyebrow}</span>
+        <h2>{t.careerTitle}</h2>
+        {t.careerText.map((p) => <p>{p}</p>)}
+        <div class="career__actions">
+          <a href={lp(lang, "/contact")} class="btn btn--outline">{t.careerAsk} <span class="btn__arrow">→</span></a>
+          <a href="mailto:info@ar-climatepositive.de?subject=Initiativbewerbung" class="btn btn--primary">{t.careerApply} <span class="btn__arrow">→</span></a>
+        </div>
+      </div>
+      <div class="photo">
+        <Image src={pics.aboutKarriere.src} alt={altFor(pics.aboutKarriere, lang)} widths={[500, 800, 1100]} sizes="(min-width: 900px) 520px, 90vw" />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Fold profile paragraphs 2+ behind "mehr erfahren ↓" (handover A1).
+  document.querySelectorAll<HTMLElement>("[data-bio]").forEach((bio) => {
+    const more = bio.querySelector<HTMLElement>("[data-bio-more]");
+    const button = bio.querySelector<HTMLButtonElement>("button");
+    if (!more || !button || more.children.length === 0) return;
+    const set = (open: boolean) => {
+      more.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = (open ? button.dataset.less : button.dataset.more) ?? "";
+    };
+    set(false);
+    button.hidden = false;
+    button.addEventListener("click", () => set(more.hidden));
+  });
+</script>
+
+<style>
+  .about-hero__inner,
+  .career {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .values {
+    gap: 1.5rem;
+  }
+  .value h3 {
+    color: var(--green-dark);
+  }
+  .value p {
+    margin-bottom: 0;
+  }
+
+  .team-intro {
+    max-width: 70ch;
+    margin-bottom: 2.5rem;
+  }
+  .team {
+    gap: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .team-member .photo {
+    margin-bottom: 1.25rem;
+  }
+  .team-member__role {
+    color: var(--grey);
+    font-size: 0.9rem;
+    font-weight: var(--fw-strong);
+    margin-bottom: 0.75rem;
+  }
+
+  .networks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  .networks p {
+    margin-bottom: 0.6rem;
+  }
+  /* Logos sit on white: the Green Tech and EEHH files have a white background. */
+  .networks__logo {
+    display: flex;
+    align-items: center;
+    height: 6rem;
+    padding: 1.25rem 1.75rem 0;
+  }
+  .networks__logo :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 200px;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  /* Wide logo with fine print: needs more width to look as large as the others. */
+  .networks__logo--wide :global(img) {
+    max-width: min(275px, 100%);
+  }
+
+  .bio__more[hidden] {
+    display: none;
+  }
+  .bio__toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--green-dark);
+    font: inherit;
+    font-weight: var(--fw-strong);
+    cursor: pointer;
+  }
+  .bio__toggle:hover {
+    text-decoration: underline;
+  }
+
+  .career__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .about-hero__inner,
+    .career,
+    .networks {
+      grid-template-columns: 1fr;
+    }
+    .team {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

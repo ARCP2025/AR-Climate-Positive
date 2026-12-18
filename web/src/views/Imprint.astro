@@ -1,0 +1,139 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui(lang).legal;
+---
+
+<Layout lang={lang} title={t.imprintTitle} description={t.imprintDescription}>
+  <section class="section section--white legal">
+    <div class="container legal__inner">
+      {t.notice && <p class="todo-note" lang="en">{t.notice}</p>}
+      <h1>Impressum</h1>
+
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p>
+        AR Climate Positive<br />
+        Ammar und Mühlmann eGbR<br />
+        Dr.-Johann-Maier-Str. 6a<br />
+        93049 Regensburg
+      </p>
+      <p>
+        Zweiter Standort:<br />
+        Ahrensburger Str. 7<br />
+        22041 Hamburg
+      </p>
+      <p>
+        Telefon: 0941 / 462 918 90<br />
+        E-Mail: <a href="mailto:info@ar-climatepositive.de">info@ar-climatepositive.de</a>
+      </p>
+
+      <h2>Vertretungsberechtigte Gesellschafter</h2>
+      <p>Abdelrahman Ammar<br />Richard Mühlmann</p>
+
+      <h2>Registereintrag</h2>
+      <p>
+        Eingetragen im Gesellschaftsregister<br />
+        Registergericht: Amtsgericht Regensburg<br />
+        Registernummer: GsR 212
+      </p>
+
+      <h2>Umsatzsteuer-Identifikationsnummer</h2>
+      <p>Gemäß § 27a Umsatzsteuergesetz:<br />DE367628907</p>
+
+      <h2>Berufliche Zulassungen und Kammermitgliedschaften</h2>
+      <p>
+        Bayerische Architektenkammer (ByAK)<br />
+        Richard Mühlmann, Mitgliedsnummer: 40041629<br />
+        Berufsbezeichnung: Stadtplaner, verliehen in der Bundesrepublik Deutschland
+      </p>
+      <p>
+        Zuständige Kammer: Bayerische Architektenkammer, Waisenhausstraße 4, 80637 München<br />
+        Berufsrechtliche Regelungen: Baukammerngesetz Bayern (BauKaG), abrufbar unter
+        <a href="https://www.byak.de" target="_blank" rel="noopener">www.byak.de</a>
+      </p>
+      <p>
+        Hamburgische Ingenieurkammer-Bau (HIK-Bau)<br />
+        Abdelrahman Ammar, Mitgliedsnummer: 105450<br />
+        Berufsbezeichnungen: Beratender Ingenieur und bauvorlageberechtigter Ingenieur, verliehen in der Bundesrepublik Deutschland
+      </p>
+      <p>
+        Zuständige Kammer: Hamburgische Ingenieurkammer-Bau, Grindelhof 40, 20146 Hamburg<br />
+        Berufsrechtliche Regelungen: Hamburgisches Ingenieurkammergesetz (HmbIngKG), abrufbar unter
+        <a href="https://www.hikb.de" target="_blank" rel="noopener">www.hikb.de</a>
+      </p>
+
+      <h2>Berufshaftpflichtversicherung</h2>
+      <p>
+        Für unsere berufliche Tätigkeit besteht eine Berufshaftpflichtversicherung
+        bei der R+V Allgemeine Versicherung AG, Mittlerer Pfad 24, 70499
+        Stuttgart. Der räumliche Geltungsbereich umfasst Europa und Zypern nach
+        Maßgabe der vereinbarten Versicherungsbedingungen.
+      </p>
+
+      <h2>Inhaltlich verantwortlich gemäß § 18 Abs. 2 MStV</h2>
+      <p>Richard Mühlmann<br />Dr.-Johann-Maier-Str. 6a<br />93049 Regensburg</p>
+
+      <h2>Streitschlichtung</h2>
+      <p>
+        Wir sind nicht bereit und nicht verpflichtet, an
+        Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle
+        teilzunehmen.
+      </p>
+
+      <h2>Haftung für Inhalte</h2>
+      <p>
+        Wir erstellen die Inhalte dieser Website mit Sorgfalt. Sollten Sie auf
+        fehlerhafte oder rechtswidrige Inhalte aufmerksam werden, bitten wir um
+        einen Hinweis. Bei Bekanntwerden von Rechtsverletzungen werden wir die
+        betroffenen Inhalte umgehend entfernen.
+      </p>
+
+      <h2>Haftung für Links</h2>
+      <p>
+        Unser Angebot enthält Links zu externen Websites Dritter, auf deren
+        Inhalte wir keinen Einfluss haben. Deshalb können wir für diese
+        fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der
+        verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der
+        Seiten verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der
+        Verlinkung auf mögliche Rechtsverstöße überprüft. Rechtswidrige
+        Inhalte waren zum Zeitpunkt der Verlinkung nicht erkennbar. Eine
+        permanente inhaltliche Kontrolle der verlinkten Seiten ist jedoch
+        ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht zumutbar.
+        Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links
+        umgehend entfernen.
+      </p>
+
+      <h2>Urheberrecht</h2>
+      <p>
+        Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen
+        Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung,
+        Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der
+        Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des
+        jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite
+        sind nur für den privaten, nicht kommerziellen Gebrauch gestattet.
+      </p>
+
+      <!-- Picture credits from the handover of 4 Dec 2026 (A6). -->
+      <h2>Bildnachweis</h2>
+      <h3>Fotos</h3>
+      <p>© Christoph Gabler, Regensburg</p>
+      <h3>Bildmaterial</h3>
+      <p>Adobe Stock · stock.adobe.com</p>
+      <h3>Pläne und Grafiken</h3>
+      <p>© PLANWERK Stadtentwicklung · Verwendung mit freundlicher Genehmigung</p>
+      <h3>KI-generierte Bilder</h3>
+      <p>Einige Bilder wurden mit KI-Unterstützung erstellt (DALL-E · OpenAI). Sie sind auf der Website entsprechend gekennzeichnet.</p>
+      <h3>Logos</h3>
+      <p>Partnerlogos mit freundlicher Genehmigung der jeweiligen Rechteinhaber.</p>
+      <h3>Eigene Aufnahmen</h3>
+      <p>© AR Climate Positive – Ammar und Mühlmann eGbR</p>
+
+      <p class="legal__date">Stand: Dezember 2026</p>
+    </div>
+  </section>
+</Layout>

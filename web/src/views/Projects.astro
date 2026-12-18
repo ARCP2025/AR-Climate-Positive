@@ -1,0 +1,116 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProjectShowcase from "../components/ProjectShowcase.astro";
+import { getProjects, getProjectGroups } from "../data/projects";
+import { altFor, picStyle } from "../data/images";
+import { lp, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui(lang).projects;
+const projects = getProjects(lang);
+const groups = getProjectGroups(lang);
+
+// Teasers: each links to the matching accordion tile on /projects/all.
+const teasers = t.teasers.map((teaser) => {
+  const project = projects.find((p) => p.id === teaser.id)!;
+  const group = groups.find((g) => g.id === project.group)!;
+  return {
+    short: group.title,
+    title: teaser.title,
+    place: teaser.place,
+    tag: group.title,
+    text: teaser.text,
+    href: lp(lang, `/projects/all?project=${teaser.id}`),
+    image: project.image.src,
+    alt: altFor(project.image, lang),
+    imageStyle: picStyle(project.image),
+  };
+});
+---
+
+<Layout lang={lang} title={t.title} description={t.description}>
+  <section class="section section--white">
+    <div class="container">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.h1}</h1>
+      {t.intro.map((p) => <p class="lead">{p}</p>)}
+      <p class="lead">
+        <strong>{t.leadStrong}</strong> {t.leadText}
+      </p>
+      <p class="lead">{t.refs}</p>
+      <a href={lp(lang, "/projects/all")} class="btn btn--primary">{t.allRefs} <span class="btn__arrow">→</span></a>
+      <blockquote class="pull-quote">
+        {t.quote}
+        <cite>{t.quoteBy}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section section--cream">
+    <div class="container container--wide">
+      <div class="stage-head">
+        <div>
+          <h2>{t.insightsTitle}</h2>
+          <p class="stage-head__lead">{t.insightsText}</p>
+        </div>
+      </div>
+      <ProjectShowcase projects={teasers} linkLabel={t.viewProject} />
+      <p class="all-link">
+        <a href={lp(lang, "/projects/all")} class="btn btn--outline">{t.allProjects} <span class="btn__arrow">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--dark cta">
+    <div class="container cta__inner">
+      <h2>{ui(lang).services.ctaTitle}</h2>
+      <a href={lp(lang, "/contact")} class="btn btn--light">{ui(lang).services.ctaButton} <span class="btn__arrow">→</span></a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .lead + .lead,
+  .lead + .btn {
+    margin-top: 1rem;
+  }
+  .lead + .btn {
+    display: inline-flex;
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .stage-head h2 {
+    margin-bottom: 0.75rem;
+  }
+  .stage-head__lead {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--grey);
+  }
+  .stage-head__hint {
+    margin: 0;
+    color: var(--grey);
+    font-size: 0.85rem;
+    max-width: 28ch;
+  }
+
+  .all-link {
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+  }
+
+  @media (max-width: 860px) {
+    .stage-head__hint {
+      max-width: none;
+    }
+  }
+</style>

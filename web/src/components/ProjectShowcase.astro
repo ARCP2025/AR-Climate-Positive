@@ -1,0 +1,385 @@
+---
+import { Image } from "astro:assets";
+
+export interface ShowcaseProject {
+  short: string;
+  title: string;
+  tag: string;
+  /** Location line shown under the title. */
+  place?: string;
+  text: string;
+  /** Optional bullet list; teasers on /projects omit it. */
+  points?: string[];
+  status?: string;
+  /** Where "Projekt ansehen" leads. */
+  href?: string;
+  image: ImageMetadata;
+  alt?: string;
+  /** Inline crop style (see picStyle in data/images.ts). */
+  imageStyle?: string;
+}
+
+interface Props {
+  projects: ShowcaseProject[];
+  /** Label of the per-project link. */
+  linkLabel?: string;
+}
+
+const { projects, linkLabel = "Projekt ansehen" } = Astro.props;
+---
+
+<div class="showcase" data-showcase>
+  <div class="showcase__panels" data-panels>
+    {projects.map((p, i) => (
+      <article
+        class="panel"
+        data-panel
+        data-active={i === 0 ? "true" : "false"}
+        aria-label={p.short}
+      >
+        <div class="panel__media">
+          <Image
+            src={p.image}
+            alt={p.alt ?? ""}
+            widths={[500, 750, 1100, 1400]}
+            sizes="(min-width: 1300px) 42vw, 92vw"
+            style={p.imageStyle}
+          />
+          {p.status && <span class="panel__status">{p.status}</span>}
+        </div>
+
+        <div class="panel__body">
+          <p class="panel__tag">{p.tag}</p>
+          <h3 class="panel__title">{p.title}</h3>
+          {p.place && <p class="panel__place">{p.place}</p>}
+          <p class="panel__text">{p.text}</p>
+          {p.points && (
+            <ul class:list={["checklist", "panel__facts", p.status && "checklist--pending"]}>
+              {p.points.map((point) => <li>{point}</li>)}
+            </ul>
+          )}
+          {p.href && (
+            <a href={p.href} class="panel__link">{linkLabel} →</a>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="showcase__nav" role="tablist" aria-label="Projekte">
+    {projects.map((p, i) => (
+      <button
+        type="button"
+        class="thumb"
+        data-thumb={i}
+        role="tab"
+        aria-selected={i === 0 ? "true" : "false"}
+        tabindex={i === 0 ? 0 : -1}
+      >
+        <span class="thumb__frame">
+          <Image src={p.image} alt="" widths={[220, 440]} sizes="220px" style={p.imageStyle} />
+        </span>
+        <span class="thumb__label">{p.short}</span>
+        <span class="thumb__bar" />
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  .showcase {
+    display: grid;
+    gap: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+
+  /* ---------- Project panel ---------- */
+
+  /* Panels are stacked in one grid cell and cross-faded; JS animates the
+     wrapper to the active panel's height so nothing jumps. */
+  .showcase__panels {
+    display: grid;
+    transition: height 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .panel {
+    grid-area: 1 / 1;
+    align-self: start;
+    display: grid;
+    /* Text takes the wider column: a cramped column runs tall, and since the
+       media fills the card height that would crop photos to portrait. */
+    grid-template-columns: 1fr 1.3fr;
+    min-height: clamp(19rem, 22vw, 23rem);
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 14px 34px -22px rgba(20, 28, 14, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s;
+  }
+  .panel[data-active="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .panel__media {
+    position: relative;
+    background: var(--grey-light);
+    overflow: hidden;
+  }
+  /* Absolute fill: the image adopts whatever height the card settles at, so
+     swapping in a photo of any dimensions never changes the layout. */
+  .panel__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .panel__status {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    font-size: 0.72rem;
+    font-weight: var(--fw-strong);
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--green-lime);
+    color: var(--green-dark);
+  }
+
+  .panel__body {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 2.4vw, 2.5rem);
+  }
+  .panel__tag {
+    margin-bottom: 0.45rem;
+    color: var(--grey);
+    font-size: 0.76rem;
+    font-weight: var(--fw-strong);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .panel__title {
+    font-size: clamp(1.25rem, 1.7vw, 1.7rem);
+  }
+  .panel__place {
+    margin-top: -0.25rem;
+    font-size: 0.85rem;
+    font-weight: var(--fw-strong);
+    color: var(--grey);
+  }
+  .panel__link {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    align-self: flex-start;
+    font-weight: var(--fw-strong);
+    font-size: 0.92rem;
+    color: var(--green-dark);
+    text-decoration: none;
+  }
+  .panel__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .panel__text {
+    font-size: 0.94rem;
+    color: color-mix(in srgb, var(--ink) 88%, transparent);
+  }
+  .panel__facts {
+    margin: auto 0 0;
+    padding-top: 0.5rem;
+    font-size: 0.86rem;
+  }
+  .checklist--pending li::before {
+    content: "→";
+  }
+
+  /* ---------- Thumbnail strip ---------- */
+
+  .showcase__nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.4vw, 1.25rem);
+    max-width: 56rem;
+  }
+
+  .thumb {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    color: var(--grey);
+  }
+  .thumb__frame {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--grey-light);
+    opacity: 0.5;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  .thumb__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .thumb__label {
+    font-size: 0.82rem;
+    font-weight: var(--fw-strong);
+    line-height: 1.25;
+    transition: color 0.3s ease;
+  }
+  .thumb__bar {
+    height: 3px;
+    border-radius: 999px;
+    background: transparent;
+    transition: background 0.3s ease;
+  }
+
+  .thumb:hover .thumb__frame {
+    opacity: 0.85;
+    transform: translateY(-2px);
+  }
+  .thumb[aria-selected="true"] {
+    color: var(--green-dark);
+  }
+  .thumb[aria-selected="true"] .thumb__frame {
+    opacity: 1;
+  }
+  .thumb[aria-selected="true"] .thumb__bar {
+    background: var(--green-dark);
+  }
+  .thumb:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* ---------- Responsive ---------- */
+
+  /* The panel now spans the full container, so the two-column layout stays
+     comfortable further down than it did inside the old carousel. */
+  @media (max-width: 1100px) {
+    .panel {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    /* Wide and shallow: a full-width 16/9 band at this size reads as an
+       oversized banner. */
+    .panel__media {
+      aspect-ratio: 21 / 9;
+    }
+    .panel__facts {
+      margin-top: 1rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .showcase__nav {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .panel__media {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .panel__media {
+      aspect-ratio: 3 / 2;
+    }
+    .showcase__nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .showcase__panels,
+    .panel,
+    .thumb__frame,
+    .thumb__bar {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-showcase]").forEach((root) => {
+    const box = root.querySelector<HTMLElement>("[data-panels]");
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-panel]")];
+    const thumbs = [...root.querySelectorAll<HTMLElement>("[data-thumb]")];
+    if (!box || panels.length < 2) return;
+
+    let active = 0;
+
+    function syncHeight() {
+      box!.style.height = `${panels[active].offsetHeight}px`;
+    }
+
+    function select(index: number, focusThumb = false) {
+      active = Math.max(0, Math.min(index, panels.length - 1));
+      panels.forEach((p, i) => p.setAttribute("data-active", i === active ? "true" : "false"));
+      thumbs.forEach((t, i) => {
+        const on = i === active;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        // Roving tabindex: the strip is one tab stop, arrows move within it.
+        t.tabIndex = on ? 0 : -1;
+        if (on && focusThumb) t.focus();
+      });
+      syncHeight();
+    }
+
+    thumbs.forEach((t, i) => t.addEventListener("click", () => select(i)));
+
+    root.querySelector("[role='tablist']")?.addEventListener("keydown", (event) => {
+      const key = (event as KeyboardEvent).key;
+      if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+      event.preventDefault();
+      select(active + (key === "ArrowRight" ? 1 : -1), true);
+    });
+
+    // Touch keeps a swipe gesture; mouse users have the thumbnails.
+    let startX: number | null = null;
+    let startY = 0;
+    box.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    box.addEventListener("pointerup", (event) => {
+      if (startX === null) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      startX = null;
+      // Ignore anything that reads as a vertical page scroll.
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        select(active + (dx < 0 ? 1 : -1));
+      }
+    });
+    box.addEventListener("pointercancel", () => (startX = null));
+
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(syncHeight);
+      panels.forEach((p) => ro.observe(p));
+    } else {
+      window.addEventListener("resize", syncHeight);
+    }
+    // Web fonts land after first paint and reflow the copy.
+    document.fonts?.ready.then(syncHeight);
+
+    syncHeight();
+  });
+</script>

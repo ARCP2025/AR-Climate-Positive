@@ -1,0 +1,29 @@
+# Netlify: builds the Astro site in /web and publishes web/dist.
+# Every push to the main branch on GitHub goes live automatically.
+
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Short links (Astro also writes redirect pages; these make them real 301s).
+[[redirects]]
+  from = "/sanierungspflicht"
+  to = "/sanierungspflicht-check/"
+  status = 301
+
+[[redirects]]
+  from = "/check"
+  to = "/sanierungspflicht-check/"
+  status = 301
+
+# Basic security headers for all pages.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

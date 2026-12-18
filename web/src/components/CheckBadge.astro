@@ -1,0 +1,72 @@
+---
+// Red star badge linking to the renovation obligation check (home page hero).
+import { lp, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// 24-point regular star, outer radius 59, inner radius 52.5, centre 60/60.
+const points = Array.from({ length: 48 }, (_, i) => {
+  const r = i % 2 === 0 ? 59 : 52.5;
+  const a = (Math.PI * i) / 24 - Math.PI / 2;
+  return `${(60 + r * Math.cos(a)).toFixed(2)},${(60 + r * Math.sin(a)).toFixed(2)}`;
+}).join(" ");
+
+const copy = {
+  de: {
+    lines: ["Check zur", "Sanierungs-", "pflicht gemäß", "§\u00a040 GModG"],
+    y: [41.5, 55, 68.5, 82],
+    label: "Check zur Sanierungspflicht gemäß § 40 GModG: Ist Ihr Gebäude betroffen?",
+  },
+  en: {
+    lines: ["Check:", "renovation", "obligation", "§\u00a040 GModG"],
+    y: [41.5, 55, 68.5, 82],
+    label: "Renovation obligation check under Section 40 GModG: is your building affected?",
+  },
+}[lang];
+---
+
+<a class="check-badge" href={lp(lang, "/sanierungspflicht-check")} aria-label={copy.label} title={copy.label}>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <polygon points={points} fill="#DD0B2F" stroke="#DD0B2F" stroke-width="1.5" stroke-linejoin="round" />
+    <g fill="#ffffff" text-anchor="middle" font-size="12" font-weight="600">
+      {copy.lines.map((line, i) => <text x="60" y={copy.y[i] + 1}>{line}</text>)}
+    </g>
+  </svg>
+</a>
+
+<style>
+  /* Tilted like a sticker; the hover turns it a little further. */
+  .check-badge {
+    --tilt: -20deg;
+    display: block;
+    width: clamp(96px, 9vw, 120px);
+    aspect-ratio: 1;
+    line-height: 0;
+    transform: rotate(var(--tilt));
+    filter: drop-shadow(0 10px 14px rgba(30, 15, 15, 0.42)) drop-shadow(0 3px 4px rgba(30, 15, 15, 0.3));
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .check-badge svg {
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-body);
+  }
+  .check-badge:hover,
+  .check-badge:focus-visible {
+    transform: rotate(calc(var(--tilt) - 8deg)) scale(1.06);
+    filter: drop-shadow(0 14px 20px rgba(30, 15, 15, 0.48)) drop-shadow(0 4px 6px rgba(30, 15, 15, 0.32));
+  }
+  .check-badge:focus-visible {
+    outline: 3px solid var(--green-lime);
+    outline-offset: 4px;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .check-badge {
+      transition: none;
+    }
+  }
+</style>

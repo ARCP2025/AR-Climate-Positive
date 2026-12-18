@@ -1,0 +1,346 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import { altFor, picStyle } from "../data/images";
+import { getAreas } from "../data/services";
+import { lp, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui(lang).services;
+const areas = getAreas(lang);
+
+// Links to the renovation obligation check are shown as a highlighted card.
+const CHECK = "/sanierungspflicht-check";
+const isCheck = (href: string) => href === CHECK;
+const checkCard = {
+  de: {
+    kicker: "Neu",
+    title: "Sanierungspflicht-Check nach § 40 GModG",
+    text: "Betroffen ab 2030? Kostenlose Ersteinschätzung.",
+    button: "Zum Check",
+  },
+  en: {
+    kicker: "New",
+    title: "Renovation obligation check",
+    text: "Affected from 2030? Free first assessment.",
+    button: "Start the check",
+  },
+}[lang];
+// Small 24-point star (same shape as the badge on the home page).
+const starPoints = Array.from({ length: 48 }, (_, i) => {
+  const r = i % 2 === 0 ? 59 : 52.5;
+  const a = (Math.PI * i) / 24 - Math.PI / 2;
+  return `${(60 + r * Math.cos(a)).toFixed(2)},${(60 + r * Math.sin(a)).toFixed(2)}`;
+}).join(" ");
+---
+
+<Layout lang={lang} title={t.title} description={t.description}>
+  <section class="section section--white">
+    <div class="container">
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <a href="#leistungsbereiche" class="btn btn--primary">
+        {t.viewAreas} <span class="btn__arrow">↓</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section section--cream">
+    <div class="container how-it-works">
+      <div>
+        <span class="eyebrow">{t.howEyebrow}</span>
+        <h2>{t.howTitle}</h2>
+        {t.howText.map((p) => <p>{p}</p>)}
+      </div>
+      <aside class="contact-card">
+        <p>{t.cardText}</p>
+        <a href="mailto:info@ar-climatepositive.de">info@ar-climatepositive.de</a>
+        <a href="mailto:info@ar-climatepositive.de" class="arrow-link contact-card__cta">{t.writeEmail}</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--white overview" id="leistungsbereiche">
+    <div class="container">
+      <h2>{t.areasTitle}</h2>
+      <hr class="rule" />
+      <div class="grid grid--4">
+        {areas.map((area) => (
+          <a href={`#${area.id}`} class="card overview__card">
+            <div class="card__body">
+              <h3>{area.title}</h3>
+              <span class="overview__link">{t.toArea} →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {areas.map((area, areaIndex) => (
+    <section
+      id={area.id}
+      class:list={["section", areaIndex % 2 === 0 ? "section--cream" : "section--white"]}
+    >
+      <div class="container">
+        <h2>{area.title}</h2>
+        <p class="area__intro">{area.intro}</p>
+        <hr class="rule" />
+        <div class="service-list">
+          {area.items.map((item, i) => (
+            <article id={item.id} class:list={["service-block", { "service-block--reverse": i % 2 === 1 }]}>
+              <div class="photo">
+                <Image
+                  src={item.image.src}
+                  alt={altFor(item.image, lang)}
+                  widths={[400, 700, 1000, 1400]}
+                  sizes="(min-width: 900px) 600px, 100vw"
+                  style={picStyle(item.image)}
+                />
+              </div>
+              <div>
+                <h3>{item.title}</h3>
+                {item.text.map((p) => <p>{p}</p>)}
+                {item.links.some((l) => isCheck(l.href)) && (
+                  <a class="check-card" href={lp(lang, CHECK)}>
+                    <svg class="check-card__star" viewBox="0 0 120 120" aria-hidden="true">
+                      <polygon points={starPoints} fill="#DD0B2F" stroke="#DD0B2F" stroke-width="1.5" stroke-linejoin="round" transform="rotate(-35 60 60)" />
+                      <path d="M38 61 l15 15 l30 -32" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span class="check-card__body">
+                      <span class="check-card__title"><span class="check-card__kicker">{checkCard.kicker}</span> {checkCard.title}</span>
+                      <span class="check-card__text">{checkCard.text}</span>
+                    </span>
+                    <span class="check-card__link">{checkCard.button} →</span>
+                  </a>
+                )}
+                {item.links.some((l) => !isCheck(l.href)) && (
+                  <ul class="arrow-links">
+                    {item.links.filter((l) => !isCheck(l.href)).map((l) => (
+                      <li><a class="arrow-link" href={lp(lang, l.href)}>{l.label}</a></li>
+                    ))}
+                  </ul>
+                )}
+                <a href={lp(lang, item.cta.href)} class="btn btn--primary service-block__cta">
+                  {item.cta.label} <span class="btn__arrow">→</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--dark cta">
+    <div class="container cta__inner">
+      <h2>{t.ctaTitle}</h2>
+      <p class="cta__text">{t.ctaText}</p>
+      <a href={lp(lang, "/contact?thema=erstgespraech#formular")} class="btn btn--light">
+        {t.ctaButton} <span class="btn__arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container about-teaser">
+      <div>
+        <span class="eyebrow">{t.knowEyebrow}</span>
+        <p>{t.knowText}</p>
+      </div>
+      <a href={lp(lang, "/about")} class="btn btn--outline">{t.knowButton} <span class="btn__arrow">→</span></a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .check-card {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    margin: 1.25rem 0 1.5rem;
+    padding: 0.65rem 1.1rem 0.65rem 0.9rem;
+    background: var(--white);
+    border: 1px solid color-mix(in srgb, #dd0b2f 35%, transparent);
+    border-left: 6px solid #dd0b2f;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(30, 20, 20, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .section--white .check-card {
+    background: var(--cream);
+  }
+  .check-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(30, 20, 20, 0.14);
+  }
+  .check-card__star {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    filter: drop-shadow(0 3px 5px rgba(30, 20, 20, 0.25));
+    transition: transform 0.2s ease;
+  }
+  .check-card:hover .check-card__star {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .check-card__body {
+    display: grid;
+    gap: 0.1rem;
+    flex: 1;
+    min-width: 0;
+  }
+  .check-card__kicker {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    font-weight: var(--fw-strong);
+    color: #fff;
+    background: #dd0b2f;
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+    margin-right: 0.3rem;
+    vertical-align: 0.15em;
+  }
+  .check-card__title {
+    font-size: 1rem;
+    font-weight: var(--fw-heading);
+    color: var(--green-dark);
+  }
+  .check-card__text {
+    font-size: 0.85rem;
+    color: var(--grey);
+  }
+  .check-card__link {
+    flex: none;
+    white-space: nowrap;
+    font-weight: var(--fw-strong);
+    color: var(--green-dark);
+    font-size: 0.92rem;
+  }
+  /* On phones the whole card is the link; the extra label is hidden. */
+  @media (max-width: 560px) {
+    .check-card__link {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .check-card,
+    .check-card__star {
+      transition: none;
+    }
+  }
+  .how-it-works {
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .contact-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .contact-card a:not(.arrow-link) {
+    display: block;
+    margin-top: 0.5rem;
+    font-weight: var(--fw-strong);
+    color: var(--green-dark);
+    text-decoration: none;
+  }
+  .contact-card__cta {
+    display: inline-block;
+    margin-top: 0.75rem;
+  }
+
+  .grid--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .overview__card {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    height: 100%;
+    background: var(--cream);
+    box-shadow: none;
+  }
+  .overview__card h3 {
+    color: var(--green-dark);
+  }
+  .overview__link {
+    font-size: 0.88rem;
+    font-weight: var(--fw-strong);
+    color: var(--green-dark);
+  }
+
+  .area__intro {
+    max-width: 75ch;
+    margin-bottom: 0;
+  }
+
+  .service-list {
+    display: grid;
+    gap: 4rem;
+  }
+  .service-block {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .service-block--reverse {
+    direction: rtl;
+  }
+  .service-block--reverse > * {
+    direction: ltr;
+  }
+  .service-block h3 {
+    color: var(--green-dark);
+    font-size: 1.4rem;
+  }
+  .service-block__cta {
+    margin-top: 1.5rem;
+  }
+
+  .cta__text {
+    max-width: 62ch;
+    color: rgba(255,255,255,0.8);
+    margin: 0;
+  }
+
+  .about-teaser {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .about-teaser p {
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .grid--4 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 860px) {
+    .how-it-works,
+    .service-block,
+    .service-block--reverse {
+      grid-template-columns: 1fr;
+      direction: ltr;
+    }
+  }
+  @media (max-width: 560px) {
+    .grid--4 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

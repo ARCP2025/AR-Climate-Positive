@@ -1,0 +1,24 @@
+help me write a md document for a website with following details:
+
+
+1- one page scroll down website for a small business
+2-Modern appearance, more images than texts (text will be given)
+3-sections: (not in order) : hero image, projects, Contact page, about us, career, if you see any more sections in the text, add it,, and you choose the order
+4- the purpose of the website is to let the interested people to contact, rather than direct sales 
+5- in hero image, I want to add a click (button) to contact us
+6- hero image, not so dark 
+7- there are a bunch of images 
+8- secure website
+9- I want to document all the work technically and more, and keep updating the documentation with every change in the future (to have it always up to date)
+
+Material
+
+1- path : /content/Include  there are some photos here to be included in the website (put Ammar photo twice until I provide the photo of Richard)
+2- path : /content/Inspration/ there are some photos of a website that the client likes, do sth similar, choose similar colors
+3- path : Logo-transp.png for logo to be used ,, also choose the colors based on  the logo as well
+4- text to be found in /content/text.docs
+
+The website is in german, but the working language is english, I dont understand german
+
+create planning.md file accordingly
+

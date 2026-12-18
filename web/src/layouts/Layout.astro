@@ -1,0 +1,45 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { switchPath, type Lang } from "../i18n";
+// Fonts are bundled and served from our own domain (no Google Fonts; see privacy policy).
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
+import "../styles/global.css";
+
+interface Props {
+  lang: Lang;
+  /** Full page title, e.g. "Kontakt | ARC+". */
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === "de" ? "de_DE" : "en_GB"} />
+    <link rel="alternate" hreflang="de" href={switchPath(path, "de")} />
+    <link rel="alternate" hreflang="en" href={switchPath(path, "en")} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <Header lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>
