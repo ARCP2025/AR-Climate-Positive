@@ -1,0 +1,47 @@
+# Builds the site for ALL-INKL and uploads it by FTPS on every push to main.
+# Runs only once the repository variable ALLINKL_DEPLOY is "true".
+# Secrets: ALLINKL_FTP_SERVER, ALLINKL_FTP_USER, ALLINKL_FTP_PASSWORD
+
+name: Deploy to ALL-INKL
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-allinkl
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.ALLINKL_DEPLOY == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Build (ALL-INKL variant)
+        run: npm run build
+        env:
+          PUBLIC_HOST: allinkl
+
+      - name: Upload by FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.ALLINKL_FTP_SERVER }}
+          username: ${{ secrets.ALLINKL_FTP_USER }}
+          password: ${{ secrets.ALLINKL_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: web/dist/
+          server-dir: ./
