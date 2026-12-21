@@ -1,10 +1,11 @@
 ---
 // Renovation obligation check for non-residential buildings (§ 40 GModG).
-// Questions run client-side; the enquiry goes through Netlify Forms (form "kontakt")
+// Questions run client-side; the enquiry goes through the same form backend
 // like the normal contact form, with the answers appended to the message.
 import Layout from "../layouts/Layout.astro";
 import { lp, ui, type Lang } from "../i18n";
 import { sanierungspflicht } from "../data/sanierungspflicht";
+import { formAttrs, formBackend } from "../lib/formBackend";
 
 interface Props {
   lang: Lang;
@@ -141,11 +142,8 @@ const order = ["nutzung", "ausnahme", "baujahr", "sanierung", "heizung", "auswei
       <form
         id="spc-form"
         class="contact-form"
-        name="kontakt"
-        action="/"
+        {...formAttrs}
         method="POST"
-        data-netlify="true"
-        netlify-honeypot="botcheck"
         hidden
         data-sending={c.sending}
         data-success={t.successText}
@@ -154,7 +152,7 @@ const order = ["nutzung", "ausnahme", "baujahr", "sanierung", "heizung", "auswei
         data-error={c.errorText}
         data-error-link={c.errorLink}
       >
-        <input type="hidden" name="form-name" value="kontakt" />
+        {formBackend === "netlify" && <input type="hidden" name="form-name" value="kontakt" />}
         <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <input type="hidden" name="thema" value="sanierungspflicht-check" />
         <input type="hidden" name="message" id="spc-message" />
@@ -213,6 +211,7 @@ const order = ["nutzung", "ausnahme", "baujahr", "sanierung", "heizung", "auswei
 
 
 <script>
+  import { sendForm } from "../lib/formBackend";
   type Copy = import("../data/sanierungspflicht").SanierungspflichtCopy;
   const { t, lang } = JSON.parse(document.getElementById("spc-copy")!.textContent!) as { t: Copy; lang: string };
   const locale = lang === "de" ? "de-DE" : "en-GB";
@@ -450,7 +449,7 @@ const order = ["nutzung", "ausnahme", "baujahr", "sanierung", "heizung", "auswei
     $("check").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  /* ---------------- Enquiry (Netlify Forms, form "kontakt") ---------------- */
+  /* ---------------- Enquiry (see src/lib/formBackend.ts) ---------------- */
   const form = $<HTMLFormElement>("spc-form");
   const status = form.querySelector<HTMLElement>(".form-status")!;
 
@@ -476,12 +475,7 @@ const order = ["nutzung", "ausnahme", "baujahr", "sanierung", "heizung", "auswei
     status.hidden = false;
     status.textContent = form.dataset.sending ?? "";
     try {
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(new FormData(form) as any).toString(),
-      });
-      if (response.ok) {
+      if (await sendForm(form)) {
         const d = form.dataset;
         status.innerHTML = `${d.success} <a href="${d.home}">${d.successLink} →</a>`;
         form.reset();

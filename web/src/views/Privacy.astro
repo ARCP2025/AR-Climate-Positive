@@ -4,11 +4,14 @@
 // old version of 23 Oct 2026. The English page is a convenience translation and
 // says that the German version is binding.
 //
-// Dec 2026: hosting moved from IONOS to Netlify. Section 2 (Hosting), the contact
-// form paragraph on Netlify Forms and the removal of section 5 (IONOS
-// SiteAnalytics, which only exists on IONOS hosting) were changed accordingly.
+// Dec 2026: section 2 (Hosting) and the contact form paragraph depend on the
+// build: ALL-INKL (PUBLIC_HOST=allinkl) or Netlify. Section 5 (IONOS
+// SiteAnalytics) was removed because it only exists on IONOS hosting.
 import Layout from "../layouts/Layout.astro";
 import { lp, ui, type Lang } from "../i18n";
+
+// Hosting provider decides section 2 and the contact form paragraph.
+const allinkl = import.meta.env.PUBLIC_HOST === "allinkl";
 
 interface Props {
   lang: Lang;
@@ -35,9 +38,19 @@ const t = ui(lang).legal;
         <p><strong>Welche Rechte haben Sie bezüglich Ihrer Daten?</strong><br />Sie haben jederzeit das Recht, unentgeltlich Auskunft über Herkunft, Empfänger und Zweck Ihrer gespeicherten personenbezogenen Daten zu erhalten. Sie haben außerdem ein Recht, die Berichtigung oder Löschung dieser Daten zu verlangen. Außerdem haben Sie das Recht, unter bestimmten Umständen die Einschränkung der Verarbeitung Ihrer personenbezogenen Daten zu verlangen. Des Weiteren steht Ihnen ein Beschwerderecht bei der zuständigen Aufsichtsbehörde zu.</p>
 
         <h2>2. Hosting</h2>
+        {allinkl ? (
+          <Fragment>
+        <p>Unsere Website wird bei der ALL-INKL.COM – Neue Medien Münnich, Inhaber René Münnich, Hauptstraße 68, 02742 Friedersdorf, gehostet. Die Server stehen in Deutschland.</p>
+        <p>ALL-INKL verarbeitet personenbezogene Daten im Rahmen des Hostings in unserem Auftrag. Mit ALL-INKL haben wir eine Vereinbarung zur Auftragsverarbeitung gemäß Art. 28 DSGVO geschlossen.</p>
+        <p>Weitere Informationen zum Datenschutz bei ALL-INKL finden Sie in der Datenschutzerklärung von ALL-INKL: <a href="https://all-inkl.com/datenschutzinformationen/" target="_blank" rel="noopener">https://all-inkl.com/datenschutzinformationen/</a></p>
+          </Fragment>
+        ) : (
+          <Fragment>
         <p>Unsere Website wird bei der Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA, gehostet. Netlify stellt die Website über ein weltweites Servernetz (Content Delivery Network) bereit und verarbeitet dabei insbesondere die in den Server-Log-Dateien genannten Daten sowie die Angaben aus unserem Kontaktformular.</p>
         <p>Netlify verarbeitet personenbezogene Daten im Rahmen des Hostings in unserem Auftrag. Eine Vereinbarung zur Auftragsverarbeitung gemäß Art. 28 DSGVO ist Bestandteil der Nutzungsbedingungen von Netlify. Die Datenübermittlung in die USA stützt sich auf die Zertifizierung von Netlify nach dem EU-US Data Privacy Framework (Angemessenheitsbeschluss der EU-Kommission, Art. 45 DSGVO) sowie ergänzend auf die Standardvertragsklauseln der EU-Kommission.</p>
         <p>Weitere Informationen zum Datenschutz bei Netlify finden Sie in der Datenschutzerklärung von Netlify: <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">https://www.netlify.com/privacy/</a></p>
+          </Fragment>
+        )}
         <p>Die Verwendung des Hosters erfolgt zum Zwecke der Vertragserfüllung gegenüber potenziellen und bestehenden Kunden (Art. 6 Abs. 1 lit. b DSGVO) und im Interesse einer sicheren, schnellen und effizienten Bereitstellung unseres Online-Angebots durch einen professionellen Anbieter (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
         <h2>3. Allgemeine Hinweise und Pflichtinformationen</h2>
@@ -63,7 +76,15 @@ const t = ui(lang).legal;
         <p>Unsere Website verwendet ausschließlich technisch notwendige Cookies. Diese Cookies sind für den Betrieb der Website erforderlich und können in unseren Systemen nicht abgeschaltet werden. Sie werden in der Regel nur als Reaktion auf von Ihnen getätigte Aktionen gesetzt, die einer Dienstanforderung entsprechen (z. B. Speichern Ihrer Datenschutzeinstellungen). Sie können Ihren Browser so einstellen, dass er Sie über das Setzen von Cookies informiert oder Cookies generell ablehnt; in diesem Fall kann die Funktionalität der Website eingeschränkt sein.</p>
         <h3>Kontaktformular</h3>
         <p>Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben aus dem Anfrageformular inklusive der von Ihnen dort angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und für den Fall von Anschlussfragen bei uns gespeichert. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.</p>
+        {allinkl ? (
+          <Fragment>
+        <p>Das Kontaktformular wird auf unserem eigenen Webserver bei unserem Hoster ALL-INKL (siehe Abschnitt 2) verarbeitet und Ihre Angaben werden per E-Mail an uns gesendet. Auf dem Webserver selbst werden die Angaben nicht gespeichert.</p>
+          </Fragment>
+        ) : (
+          <Fragment>
         <p>Das Kontaktformular wird technisch über den Formulardienst unseres Hosters Netlify (siehe Abschnitt 2) verarbeitet. Ihre Angaben werden dort gespeichert und per E-Mail an uns weitergeleitet. Wir löschen die Einträge bei Netlify regelmäßig, nachdem wir sie übernommen haben.</p>
+          </Fragment>
+        )}
         <p>Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO, sofern Ihre Anfrage mit der Erfüllung eines Vertrags zusammenhängt oder zur Durchführung vorvertraglicher Maßnahmen erforderlich ist. In allen übrigen Fällen beruht die Verarbeitung auf unserem berechtigten Interesse an der effektiven Bearbeitung der an uns gerichteten Anfragen (Art. 6 Abs. 1 lit. f DSGVO).</p>
         <p>Die von Ihnen im Kontaktformular eingegebenen Daten verbleiben bei uns, bis Sie uns zur Löschung auffordern oder der Zweck für die Datenspeicherung entfällt. Zwingende gesetzliche Bestimmungen – insbesondere Aufbewahrungsfristen – bleiben unberührt.</p>
         <h3>Server-Log-Dateien</h3>
@@ -93,9 +114,19 @@ const t = ui(lang).legal;
           <p><strong>What rights do you have regarding your data?</strong><br />You have the right at any time to receive information free of charge about the origin, recipients and purpose of your stored personal data. You also have the right to request the correction or deletion of this data. In addition, you have the right, under certain circumstances, to request the restriction of the processing of your personal data. Furthermore, you have the right to lodge a complaint with the competent supervisory authority.</p>
   
           <h2>2. Hosting</h2>
+          {allinkl ? (
+            <Fragment>
+          <p>Our website is hosted by ALL-INKL.COM – Neue Medien Münnich, owner René Münnich, Hauptstraße 68, 02742 Friedersdorf, Germany. The servers are located in Germany.</p>
+          <p>ALL-INKL processes personal data on our behalf as part of the hosting. We have concluded a data processing agreement with ALL-INKL in accordance with Art. 28 GDPR.</p>
+          <p>Further information on data protection at ALL-INKL can be found in ALL-INKL's privacy policy: <a href="https://all-inkl.com/datenschutzinformationen/" target="_blank" rel="noopener">https://all-inkl.com/datenschutzinformationen/</a></p>
+            </Fragment>
+          ) : (
+            <Fragment>
           <p>Our website is hosted by Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA. Netlify delivers the website through a global server network (content delivery network) and in doing so processes in particular the data listed under server log files and the information from our contact form.</p>
           <p>Netlify processes personal data on our behalf as part of the hosting. A data processing agreement in accordance with Art. 28 GDPR forms part of Netlify's terms of service. The transfer of data to the USA is based on Netlify's certification under the EU-US Data Privacy Framework (adequacy decision of the European Commission, Art. 45 GDPR) and additionally on the European Commission's standard contractual clauses.</p>
           <p>Further information on data protection at Netlify can be found in Netlify's privacy policy: <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">https://www.netlify.com/privacy/</a></p>
+            </Fragment>
+          )}
           <p>The hosting provider is used for the purpose of fulfilling contracts with potential and existing customers (Art. 6(1)(b) GDPR) and in the interest of a secure, fast and efficient provision of our online services by a professional provider (Art. 6(1)(f) GDPR).</p>
   
           <h2>3. General information and mandatory information</h2>
@@ -121,7 +152,15 @@ const t = ui(lang).legal;
           <p>Our website uses only technically necessary cookies. These cookies are required for the website to function and cannot be switched off in our systems. They are usually only set in response to actions you take that amount to a request for services (e.g. saving your privacy settings). You can set your browser to inform you about cookies being set or to reject cookies in general; in this case, the functionality of the website may be limited.</p>
           <h3>Contact form</h3>
           <p>If you send us enquiries via the contact form, the information you provide in the enquiry form, including the contact details you give there, will be stored by us for the purpose of processing the enquiry and in case of follow-up questions. We will not pass on this data without your consent.</p>
+          {allinkl ? (
+            <Fragment>
+          <p>The contact form is processed on our own web server at our hosting provider ALL-INKL (see section 2), and your information is sent to us by email. The information is not stored on the web server itself.</p>
+            </Fragment>
+          ) : (
+            <Fragment>
           <p>The contact form is processed technically by the form service of our hosting provider Netlify (see section 2). Your information is stored there and forwarded to us by email. We regularly delete the entries at Netlify after we have transferred them.</p>
+            </Fragment>
+          )}
           <p>This data is processed on the basis of Art. 6(1)(b) GDPR if your enquiry is related to the performance of a contract or is necessary for taking pre-contractual measures. In all other cases, the processing is based on our legitimate interest in the effective handling of the enquiries addressed to us (Art. 6(1)(f) GDPR).</p>
           <p>The data you enter in the contact form will remain with us until you ask us to delete it or the purpose for storing the data no longer applies. Mandatory statutory provisions – in particular retention periods – remain unaffected.</p>
           <h3>Server log files</h3>

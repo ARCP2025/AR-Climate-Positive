@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { lp, ui, type Lang } from "../i18n";
+import { formAttrs, formBackend } from "../lib/formBackend";
 
 interface Props {
   lang: Lang;
@@ -41,11 +42,8 @@ const home = lp(lang, "/");
       <form
         id="formular"
         class="contact-form"
-        name="kontakt"
-        action="/"
+        {...formAttrs}
         method="POST"
-        data-netlify="true"
-        netlify-honeypot="botcheck"
         data-sending={t.sending}
         data-success={t.successText}
         data-success-link={t.successLink}
@@ -53,8 +51,8 @@ const home = lp(lang, "/");
         data-error={t.errorText}
         data-error-link={t.errorLink}
       >
-        <!-- Handled by Netlify Forms (form "kontakt"); notifications go to info@. -->
-        <input type="hidden" name="form-name" value="kontakt" />
+        <!-- Handled by Netlify Forms or /kontakt.php, see src/lib/formBackend.ts. -->
+        {formBackend === "netlify" && <input type="hidden" name="form-name" value="kontakt" />}
         <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
         <label>
@@ -106,6 +104,7 @@ const home = lp(lang, "/");
 </Layout>
 
 <script>
+  import { sendForm } from "../lib/formBackend";
   const form = document.getElementById("formular") as HTMLFormElement | null;
   const status = form?.querySelector<HTMLElement>(".form-status");
 
@@ -128,17 +127,9 @@ const home = lp(lang, "/");
 
     status.hidden = false;
     status.textContent = form.dataset.sending ?? "";
-    const formData = new FormData(form);
 
     try {
-      // Netlify Forms: urlencoded POST to "/", success = HTTP 2xx.
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(formData as any).toString(),
-      });
-
-      if (response.ok) {
+      if (await sendForm(form)) {
         const d = form.dataset;
         status.innerHTML = `${d.success} <a href="${d.home}">${d.successLink} →</a>`;
         form.reset();
